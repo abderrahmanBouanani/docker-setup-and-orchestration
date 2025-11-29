@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  database:
+    image: mysql:5.7
+    container_name: mysql-server
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123
+      MYSQL_DATABASE: webapp
+      MYSQL_USER: webuser
+      MYSQL_PASSWORD: webpass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - webstack
+    restart: always
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: phpmyadmin
+    environment:
+      PMA_HOST: database
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpass123
+      MYSQL_ROOT_PASSWORD: rootpass123
+    ports:
+      - "8080:80"
+    depends_on:
+      - database
+    networks:
+      - webstack
+    restart: always
+
+  webserver:
+    image: nginx:alpine
+    container_name: nginx-server
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    depends_on:
+      - database
+      - phpmyadmin
+    networks:
+      - webstack
+    restart: always
+
+networks:
+  webstack:
+    driver: bridge
+
+volumes:
+  db-data:
